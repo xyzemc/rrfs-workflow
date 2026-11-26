@@ -165,6 +165,7 @@ cp "${OBSPATH}/${CDATE}.rap.t${cyc}z.crisf4.tm00.bufr_d" crisfsbufr
 cp "${OBSPATH}/${CDATE}.rap.t${cyc}z.1bamua.tm00.bufr_d" 1bamsuabufr
 cp "${OBSPATH}/${CDATE}.rap.t${cyc}z.esamua.tm00.bufr_d" esamsuabufr
 cp "${OBSPATH}/${CDATE}.rap.t${cyc}z.nexrad.tm00.bufr_d" l2rwbufr
+cp "${OBSPATH}/${CDATE}.rap.t${cyc}z.mtiasi.tm00.bufr_d" iasibufr 
 cp "${OBSPATH}/${CDATE}.rap.t${cyc}z.1bmhs.tm00.bufr_d" 1bmhsbufr
 #
 #-----------------------------------------------------------------------
@@ -252,7 +253,6 @@ cp "${RDASAPP_DIR}"/rrfs-test/IODA/python/bufr2ioda_adpupa_prepbufr.py .
 cp "${RDASAPP_DIR}"/rrfs-test/IODA/python/bufr2ioda_gsrcsr.json .
 cp "${RDASAPP_DIR}"/rrfs-test/IODA/python/bufr2ioda_gsrcsr.py .
 cp "${RDASAPP_DIR}"/rrfs-test/IODA/python/bufr2ioda_amsua.py .
-cp "${RDASAPP_DIR}"/rrfs-test/IODA/python/bufr2ioda_mhs.py .
 
 # generate a JSON w CDATE from the template and convert to IODA
 cp "${RDASAPP_DIR}"/rrfs-test/IODA/python/gen_bufr2ioda_json.py .
@@ -294,7 +294,7 @@ fi
 
 #3 AMSUA
 # --------------------------------------------------
-# run  bufr2netcdf tool for amsua bufr obs
+# run  bufr2netcdf tool for atms bufr obs
 # --------------------------------------------------
 cp "${PARM_IODACONV}/bufr_1bamua_mapping.yaml" .
 cp "${PARM_IODACONV}/bufr_esamua_mapping.yaml" .
@@ -321,15 +321,34 @@ else
   echo "Input file $input_file does not exist."
 fi
 
-#6 mhs 
+#5 IASI
 # --------------------------------------------------
-# run  bufr2netcdf tool for amsua bufr obs
+# run  bufr2netcdf tool for iasi bufr obs
+# --------------------------------------------------
+cp "${PARM_IODACONV}/bufr2netcdf_mtiasi.yaml" .
+input_file="iasibufr"
+output_file="ioda_mtiasi_{splits/satId}.nc"
+yaml="bufr2netcdf_mtiasi.yaml"
+if [[ -s "${input_file}" ]]; then
+  ${EXECdir}/bin/bufr2netcdf.x "${input_file}" "${yaml}" "${output_file}"
+else
+  echo "Input file ${input_file} does not exist."
+fi
+
+#6 MHS
+# --------------------------------------------------
+# run  bufr2netcdf tool for mhs bufr obs
 # --------------------------------------------------
 cp "${PARM_IODACONV}/bufr_1bmhs_mapping.yaml" .
-yaml_1b="bufr_1bmhs_mapping.yaml"
-input_1b="1bmhsbufr"
+input_file="1bmhsbufr"
 output_file="ioda_mhs_{splits/satId}.nc"
-python bufr2ioda_mhs.py $input_1b  $yaml_1b $output_file
+yaml="bufr_1bmhs_mapping.yaml"
+if [[ -s "${input_file}" ]]; then
+  ${EXECdir}/bin/bufr2netcdf.x "${input_file}" "${yaml}" "${output_file}"
+else
+  echo "Input file ${input_file} does not exist."
+fi
+
 #
 #-----------------------------------------------------------------------
 #
@@ -385,7 +404,6 @@ cp "${RDASAPP_DIR}"/rrfs-test/IODA/offline_duplicate_tagger.py .
 
 # offline domain check & patch
 for ioda_file in ioda*.nc; do
-  #echo 'xyz ioda_file = ', ${ioda_file}
   # skip empty files
   if is_empty_ioda "$ioda_file"; then
     echo "Skipping domain check & patch: $ioda_file is empty"
@@ -398,7 +416,8 @@ for ioda_file in ioda*.nc; do
     export err=$?; err_chk
     base_name=$(basename "$ioda_file" .nc)
     mv  "${base_name}_dc.nc" "${base_name}.nc"
-  elif [[ "${ioda_file}" == *atms* || "${ioda_file}" == *cris* || "${ioda_file}" == *amsua* || "${ioda_file}" == *mhs* ]]; then
+  elif [[ "${ioda_file}" == *atms* || "${ioda_file}" == *cris* || "${ioda_file}" == *amsua* \
+       || "${ioda_file}" == *iasi* || "${ioda_file}" == *mhs* ]]; then
     echo " ${ioda_file} ioda file detected: temporarily skipping offline domain check"
   else
     export pgm="offline_domain_check.py"
