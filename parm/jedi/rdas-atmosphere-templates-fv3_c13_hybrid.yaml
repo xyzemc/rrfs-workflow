@@ -313,6 +313,9 @@ observations:
 #- cris-fsr_n21
 #- iasi_metop-b
 #- iasi_metop-c
+#- mhs_n19
+#- mhs_metop-b
+#- mhs_metop-c
 
 # Analysis iuse flag (default: passivate)
 # Upper-air conventional
