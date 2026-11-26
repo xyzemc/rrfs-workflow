@@ -166,6 +166,7 @@ cp "${OBSPATH}/${CDATE}.rap.t${cyc}z.1bamua.tm00.bufr_d" 1bamsuabufr
 cp "${OBSPATH}/${CDATE}.rap.t${cyc}z.esamua.tm00.bufr_d" esamsuabufr
 cp "${OBSPATH}/${CDATE}.rap.t${cyc}z.nexrad.tm00.bufr_d" l2rwbufr
 cp "${OBSPATH}/${CDATE}.rap.t${cyc}z.mtiasi.tm00.bufr_d" iasibufr 
+cp "${OBSPATH}/${CDATE}.rap.t${cyc}z.1bmhs.tm00.bufr_d" 1bmhsbufr
 #
 #-----------------------------------------------------------------------
 #
@@ -334,6 +335,20 @@ else
   echo "Input file ${input_file} does not exist."
 fi
 
+#6 MHS
+# --------------------------------------------------
+# run  bufr2netcdf tool for mhs bufr obs
+# --------------------------------------------------
+cp "${PARM_IODACONV}/bufr_1bmhs_mapping.yaml" .
+input_file="1bmhsbufr"
+output_file="ioda_mhs_{splits/satId}.nc"
+yaml="bufr_1bmhs_mapping.yaml"
+if [[ -s "${input_file}" ]]; then
+  ${EXECdir}/bin/bufr2netcdf.x "${input_file}" "${yaml}" "${output_file}"
+else
+  echo "Input file ${input_file} does not exist."
+fi
+
 #
 #-----------------------------------------------------------------------
 #
@@ -402,7 +417,7 @@ for ioda_file in ioda*.nc; do
     base_name=$(basename "$ioda_file" .nc)
     mv  "${base_name}_dc.nc" "${base_name}.nc"
   elif [[ "${ioda_file}" == *atms* || "${ioda_file}" == *cris* || "${ioda_file}" == *amsua* \
-       || "${ioda_file}" == *iasi* ]]; then
+       || "${ioda_file}" == *iasi* || "${ioda_file}" == *mhs* ]]; then
     echo " ${ioda_file} ioda file detected: temporarily skipping offline domain check"
   else
     export pgm="offline_domain_check.py"
