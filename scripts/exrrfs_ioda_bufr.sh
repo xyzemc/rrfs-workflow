@@ -343,12 +343,13 @@ fi
 # --------------------------------------------------
 # run  bufr2netcdf tool for mhs bufr obs
 # --------------------------------------------------
-cpreq "${PARM_IODACONV}/bufr_1bmhs_mapping.yaml" .
 input_file="1bmhsbufr"
 output_file="ioda_mhs_{splits/satId}.nc"
 yaml="bufr_1bmhs_mapping.yaml"
 
 if [[ -f "${input_file}" ]]; then
+  # the MHS mapping yaml comes from RDASApp; copy it only when MHS obs exist
+  cpreq "${PARM_IODACONV}/${yaml}" .
   export pgm="bufr2netcdf.x"
   "${EXECrrfs}"/bufr2netcdf.x "${input_file}" "${yaml}" "${output_file}"
   export err=$?; err_chk
