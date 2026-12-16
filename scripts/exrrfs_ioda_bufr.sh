@@ -164,6 +164,7 @@ copy_obs_file atms    atmsbufr
 copy_obs_file esatms  atmsbufrears
 copy_obs_file atmsdb  atmsbufr_db
 copy_obs_file crisf4  crisfsbufr
+copy_obs_file crsfdb  crisfsbufr_db
 copy_obs_file 1bamua  1bamsuabufr
 copy_obs_file esamua  esamsuabufr
 copy_obs_file nexrad  l2rwbufr
@@ -334,21 +335,33 @@ else
   echo "Input files ${input_1b} and/or ${input_es} do not exist."
 fi
 
-#4 CRIS
+#4 CRIS-FSR
 # --------------------------------------------------
-# run  bufr2netcdf tool for cris-fsr bufr obs
+# Convert the regular (crisf4) and direct-broadcast (crsfdb) CrIS-FSR dumps into one
+# IODA file per satellite, like GSI read_cris (both feeds, radiances used as is).
+# MetaData/feedIndicator marks the feed (1 = regular, 3 = DB) for thinning.
 # --------------------------------------------------
-cpreq "${PARM_IODACONV}/bufr2netcdf_cris-fsr.yaml" .
-input_file="crisfsbufr"
+input_reg="crisfsbufr"
+input_db="crisfsbufr_db"
 output_file="ioda_crisf4_{splits/satId}.nc"
-yaml="bufr2netcdf_cris-fsr.yaml"
+yaml="bufr2ioda_cris-fsr_mapping.yaml"
 
-if [[ -f "${input_file}" ]]; then
-  export pgm="bufr2netcdf.x"
-  "${EXECrrfs}"/bufr2netcdf.x "${input_file}" "${yaml}" "${output_file}"
+cris_args=()
+if [[ -s "${input_reg}" ]]; then
+  cris_args+=(--regular "${input_reg}")
+fi
+if [[ -s "${input_db}" ]]; then
+  cris_args+=(--db "${input_db}")
+fi
+
+if [[ ${#cris_args[@]} -gt 0 ]]; then
+  cpreq "${PARM_IODACONV}/${yaml}" .
+  export pgm="bufr2ioda_multifeed.py"
+  python3 "${RDASAPP_DIR}/rrfs-test/IODA/python/${pgm}" "${cris_args[@]}" \
+    --yaml "${yaml}" --output "${output_file}" >> "${pgmout}"
   export err=$?; err_chk
 else
-  echo "Input file ${input_file} does not exist."
+  echo "Input files ${input_reg} and ${input_db} do not exist."
 fi
 
 #5 IASI

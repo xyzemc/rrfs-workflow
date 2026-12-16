@@ -442,6 +442,11 @@ if [ "${BUILD_WORKAROUND}" = true ] && [ "${BUILD_RDASAPP}" = "on" ]; then
   cp "${SORC_DIR}/_workaround_/rdasapp/parm/jcb-rdas/observations/atmosphere/mhs_n19.yaml.j2" "${SORC_DIR}/RDASApp/parm/jcb-rdas/observations/atmosphere/mhs_n19.yaml.j2"
   cp "${SORC_DIR}/_workaround_/rdasapp/parm/jcb-rdas/observations/atmosphere/mhs_metop-b.yaml.j2" "${SORC_DIR}/RDASApp/parm/jcb-rdas/observations/atmosphere/mhs_metop-b.yaml.j2"
   cp "${SORC_DIR}/_workaround_/rdasapp/parm/jcb-rdas/observations/atmosphere/mhs_metop-c.yaml.j2" "${SORC_DIR}/RDASApp/parm/jcb-rdas/observations/atmosphere/mhs_metop-c.yaml.j2"
+  # CrIS-FSR regular + DB (crsfdb) converter and JEDI thinning priority, like GSI read_cris.
+  cp "${SORC_DIR}/_workaround_/rdasapp/rrfs-test/IODA/python/bufr2ioda_multifeed.py" "${SORC_DIR}/RDASApp/rrfs-test/IODA/python/bufr2ioda_multifeed.py"
+  cp "${SORC_DIR}/_workaround_/rdasapp/rrfs-test/IODA/yaml/bufr2ioda_cris-fsr_mapping.yaml" "${SORC_DIR}/RDASApp/rrfs-test/IODA/yaml/bufr2ioda_cris-fsr_mapping.yaml"
+  cp "${SORC_DIR}/_workaround_/rdasapp/parm/jcb-rdas/observations/atmosphere/cris-fsr_n20.yaml.j2" "${SORC_DIR}/RDASApp/parm/jcb-rdas/observations/atmosphere/cris-fsr_n20.yaml.j2"
+  cp "${SORC_DIR}/_workaround_/rdasapp/parm/jcb-rdas/observations/atmosphere/cris-fsr_n21.yaml.j2" "${SORC_DIR}/RDASApp/parm/jcb-rdas/observations/atmosphere/cris-fsr_n21.yaml.j2"
   # JEDI reads this template from parm/jedi, so overwrite that runtime template with the full workaround file.
   mkdir -p "${HOME_DIR}/parm/jedi"
   cp "${SORC_DIR}/_workaround_/parm/jedi/rdas-atmosphere-templates-fv3_c13.yaml" "${HOME_DIR}/parm/jedi/rdas-atmosphere-templates-fv3_c13.yaml"
