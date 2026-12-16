@@ -1,0 +1,105 @@
+# MHS EARS feed (esmhs, NC021036) for bufr2ioda_mhs.py
+# Variable names match bufr_1bmhs_mapping.yaml so the two feeds can be merged.
+# TMBRST is brightness temperature; bufr2ioda_mhs.py converts it back to
+# antenna temperature with the CRTM ACCoeff, like GSI read_bufrtovs with ta2tb = .false.
+# Only the bufr: section is used; the combined file is written with the
+# encoder section of bufr_1bmhs_mapping.yaml.
+bufr:
+  splits:
+    satId:
+      category:
+        map:
+          _209: n18
+          _223: n19
+          _3: metop-b
+          _5: metop-c
+        variable: satelliteIdentifier
+
+  variables:
+    brightnessTemperature:
+      query: '*/ATNCHV/TMBRST'
+
+    fieldOfViewNumber:
+      query: '*/FOVN'
+
+    heightOfStation:
+      query: '*/SELV'
+
+    latitude:
+      query: '*/CLATH'
+
+    longitude:
+      query: '*/CLONH'
+
+    satelliteIdentifier:
+      query: '*/SAID'
+
+    sensorAzimuthAngle:
+      query: '*/BEARAZ'
+
+    # INCN 43-47 are MHS channels 1-5
+    sensorChannelNumber:
+      query: '*/ATNCHV/INCN'
+      transforms:
+        - offset: -42
+
+    antennaCorrectionVersion:
+      query: '*/SACV'
+
+    sensorScanAngle:
+      sensorScanAngle:
+        fieldOfViewNumber: '*/FOVN'
+        scanStart: -49.444
+        scanStep: 1.111
+        sensor: mhs
+
+    sensorZenithAngle:
+      query: '*/SAZA'
+
+    solarAzimuthAngle:
+      query: '*/SOLAZI'
+
+    solarZenithAngle:
+      query: '*/SOZA'
+
+    timestamp:
+      datetime:
+        day: '*/DAYS'
+        hour: '*/HOUR'
+        minute: '*/MINU'
+        month: '*/MNTH'
+        second: '*/SECO'
+        year: '*/YEAR'
+
+encoder:
+  backend: netcdf
+
+  dimensions:
+  - name: Channel
+    path: '*/ATNCHV'
+    source: variables/sensorChannelNumber
+
+  globals:
+  - name: platformCommonName
+    type: string
+    value: MHS
+
+  variables:
+  - name: MetaData/satelliteIdentifier
+    source: variables/satelliteIdentifier
+  - name: MetaData/sensorScanPosition
+    source: variables/fieldOfViewNumber
+  - name: MetaData/sensorChannelNumber
+    source: variables/sensorChannelNumber
+  - name: ObsValue/brightnessTemperature
+    source: variables/brightnessTemperature
+    units: K
+  - name: MetaData/dateTime
+    source: variables/timestamp
+    units: seconds since 1970-01-01T00:00:00Z
+  - name: MetaData/latitude
+    source: variables/latitude
+    units: degree_north
+  - name: MetaData/longitude
+    source: variables/longitude
+    units: degree_east

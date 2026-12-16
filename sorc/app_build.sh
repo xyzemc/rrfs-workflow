@@ -434,6 +434,11 @@ if [ "${BUILD_WORKAROUND}" = true ] && [ "${BUILD_RDASAPP}" = "on" ]; then
   #cp "${SORC_DIR}/_workaround_/gsibec/constants.f90" "${SORC_DIR}/RDASApp/sorc/gsibec/src/gsibec/gsi/constants.f90"
   cp "${SORC_DIR}/_workaround_/gsibec/mod_fv3_lola.f90" "${SORC_DIR}/RDASApp/sorc/gsibec/src/gsibec/gsi/mod_fv3_lola.f90"
   #cp "${SORC_DIR}/_workaround_/gsibec/gsimod.F90" "${SORC_DIR}/RDASApp/sorc/gsibec/src/gsibec/gsi/gsimod.F90"
+  # MHS regular + EARS bufr2ioda converter (antenna temperature for all feeds, like GSI),
+  # read by scripts/exrrfs_ioda_bufr.sh from RDASApp/rrfs-test/IODA.
+  cp "${SORC_DIR}/_workaround_/rdasapp/rrfs-test/IODA/python/bufr2ioda_mhs.py" "${SORC_DIR}/RDASApp/rrfs-test/IODA/python/bufr2ioda_mhs.py"
+  cp "${SORC_DIR}/_workaround_/rdasapp/rrfs-test/IODA/yaml/bufr_1bmhs_mapping.yaml" "${SORC_DIR}/RDASApp/rrfs-test/IODA/yaml/bufr_1bmhs_mapping.yaml"
+  cp "${SORC_DIR}/_workaround_/rdasapp/rrfs-test/IODA/yaml/bufr_esmhs_mapping.yaml" "${SORC_DIR}/RDASApp/rrfs-test/IODA/yaml/bufr_esmhs_mapping.yaml"
   # JEDI reads this template from parm/jedi, so overwrite that runtime template with the full workaround file.
   mkdir -p "${HOME_DIR}/parm/jedi"
   cp "${SORC_DIR}/_workaround_/parm/jedi/rdas-atmosphere-templates-fv3_c13.yaml" "${HOME_DIR}/parm/jedi/rdas-atmosphere-templates-fv3_c13.yaml"

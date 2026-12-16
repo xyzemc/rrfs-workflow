@@ -169,6 +169,7 @@ copy_obs_file esamua  esamsuabufr
 copy_obs_file nexrad  l2rwbufr
 copy_obs_file mtiasi  iasibufr
 copy_obs_file 1bmhs   1bmhsbufr
+copy_obs_file esmhs   1bmhsbufrears
 #
 #-----------------------------------------------------------------------
 #
@@ -367,20 +368,41 @@ fi
 
 #6 MHS
 # --------------------------------------------------
-# run  bufr2netcdf tool for mhs bufr obs
+# MHS regular (1bmhs) + EARS (esmhs) feeds, kept as antenna temperature for every
+# feed like GSI read_bufrtovs with ta2tb=.false.: regular TMBR is used as is, EARS
+# TMBRST is converted back with the CRTM antenna-correction coefficients.
+# MetaData/feedIndicator marks the feed (1 = regular, 2 = EARS) for thinning.
 # --------------------------------------------------
-input_file="1bmhsbufr"
+input_1b="1bmhsbufr"
+input_es="1bmhsbufrears"
 output_file="ioda_mhs_{splits/satId}.nc"
-yaml="bufr_1bmhs_mapping.yaml"
+yaml_1b="bufr_1bmhs_mapping.yaml"
+yaml_es="bufr_esmhs_mapping.yaml"
+MHS_ACCOEFF_DIR="${MHS_ACCOEFF_DIR:-${RDASAPP_DIR}/rrfs-test/IODA/python/aux}"
 
-if [[ -f "${input_file}" ]]; then
-  # the MHS mapping yaml comes from RDASApp; copy it only when MHS obs exist
-  cpreq "${PARM_IODACONV}/${yaml}" .
-  export pgm="bufr2netcdf.x"
-  "${EXECrrfs}"/bufr2netcdf.x "${input_file}" "${yaml}" "${output_file}"
+mhs_args=()
+if [[ -s "${input_1b}" ]]; then
+  mhs_args+=(--mhs "${input_1b}")
+fi
+if [[ -s "${input_es}" ]]; then
+  if compgen -G "${MHS_ACCOEFF_DIR}/mhs_*.ACCoeff.nc" > /dev/null; then
+    mhs_args+=(--esmhs "${input_es}")
+  else
+    echo "WARNING: no mhs_*.ACCoeff.nc in ${MHS_ACCOEFF_DIR}; EARS MHS skipped"
+  fi
+fi
+
+if [[ ${#mhs_args[@]} -gt 0 ]]; then
+  # the MHS mapping yamls come from RDASApp; copy them only when MHS obs exist
+  cpreq "${PARM_IODACONV}/${yaml_1b}" .
+  cpreq "${PARM_IODACONV}/${yaml_es}" .
+  export pgm="bufr2ioda_mhs.py"
+  python3 "${RDASAPP_DIR}/rrfs-test/IODA/python/${pgm}" "${mhs_args[@]}" \
+    --yaml-1b "${yaml_1b}" --yaml-es "${yaml_es}" \
+    --accoeff-dir "${MHS_ACCOEFF_DIR}" --output "${output_file}" >> "${pgmout}"
   export err=$?; err_chk
 else
-  echo "Input file ${input_file} does not exist."
+  echo "Input files ${input_1b} and ${input_es} do not exist."
 fi
 
 #
