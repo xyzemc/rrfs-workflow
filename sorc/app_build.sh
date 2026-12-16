@@ -447,6 +447,12 @@ if [ "${BUILD_WORKAROUND}" = true ] && [ "${BUILD_RDASAPP}" = "on" ]; then
   cp "${SORC_DIR}/_workaround_/rdasapp/rrfs-test/IODA/yaml/bufr2ioda_cris-fsr_mapping.yaml" "${SORC_DIR}/RDASApp/rrfs-test/IODA/yaml/bufr2ioda_cris-fsr_mapping.yaml"
   cp "${SORC_DIR}/_workaround_/rdasapp/parm/jcb-rdas/observations/atmosphere/cris-fsr_n20.yaml.j2" "${SORC_DIR}/RDASApp/parm/jcb-rdas/observations/atmosphere/cris-fsr_n20.yaml.j2"
   cp "${SORC_DIR}/_workaround_/rdasapp/parm/jcb-rdas/observations/atmosphere/cris-fsr_n21.yaml.j2" "${SORC_DIR}/RDASApp/parm/jcb-rdas/observations/atmosphere/cris-fsr_n21.yaml.j2"
+  # IASI regular + EARS (esiasi) + DB (iasidb): mapping yamls, channel list, JEDI thinning priority and QGFQ check, like GSI read_iasi.
+  cp "${SORC_DIR}/_workaround_/rdasapp/rrfs-test/IODA/yaml/bufr2ioda_iasi_mapping.yaml" "${SORC_DIR}/RDASApp/rrfs-test/IODA/yaml/bufr2ioda_iasi_mapping.yaml"
+  cp "${SORC_DIR}/_workaround_/rdasapp/rrfs-test/IODA/yaml/bufr2ioda_iasi_esdb_mapping.yaml" "${SORC_DIR}/RDASApp/rrfs-test/IODA/yaml/bufr2ioda_iasi_esdb_mapping.yaml"
+  cp "${SORC_DIR}/_workaround_/rdasapp/rrfs-test/IODA/yaml/bufr2ioda_iasi_channels.txt" "${SORC_DIR}/RDASApp/rrfs-test/IODA/yaml/bufr2ioda_iasi_channels.txt"
+  cp "${SORC_DIR}/_workaround_/rdasapp/parm/jcb-rdas/observations/atmosphere/iasi_metop-b.yaml.j2" "${SORC_DIR}/RDASApp/parm/jcb-rdas/observations/atmosphere/iasi_metop-b.yaml.j2"
+  cp "${SORC_DIR}/_workaround_/rdasapp/parm/jcb-rdas/observations/atmosphere/iasi_metop-c.yaml.j2" "${SORC_DIR}/RDASApp/parm/jcb-rdas/observations/atmosphere/iasi_metop-c.yaml.j2"
   # JEDI reads this template from parm/jedi, so overwrite that runtime template with the full workaround file.
   mkdir -p "${HOME_DIR}/parm/jedi"
   cp "${SORC_DIR}/_workaround_/parm/jedi/rdas-atmosphere-templates-fv3_c13.yaml" "${HOME_DIR}/parm/jedi/rdas-atmosphere-templates-fv3_c13.yaml"

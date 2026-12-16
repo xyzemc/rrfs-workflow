@@ -169,6 +169,8 @@ copy_obs_file 1bamua  1bamsuabufr
 copy_obs_file esamua  esamsuabufr
 copy_obs_file nexrad  l2rwbufr
 copy_obs_file mtiasi  iasibufr
+copy_obs_file esiasi  iasibufrears
+copy_obs_file iasidb  iasibufr_db
 copy_obs_file 1bmhs   1bmhsbufr
 copy_obs_file esmhs   1bmhsbufrears
 #
@@ -366,17 +368,41 @@ fi
 
 #5 IASI
 # --------------------------------------------------
-# run  bufr2netcdf tool for iasi bufr obs
+# Convert the regular (mtiasi), EARS (esiasi) and direct-broadcast (iasidb) IASI dumps into
+# one IODA file per satellite, like GSI read_iasi (all feeds, radiances used as is).
+# EARS/DB carry a different 500-channel subset; they are put on the 616 regular/satinfo
+# channels (missing where absent). MetaData/feedIndicator: 1 = regular, 2 = EARS, 3 = DB.
 # --------------------------------------------------
-cp "${PARM_IODACONV}/bufr2netcdf_mtiasi.yaml" .
-input_file="iasibufr"
+input_reg="iasibufr"
+input_es="iasibufrears"
+input_db="iasibufr_db"
 output_file="ioda_mtiasi_{splits/satId}.nc"
-yaml="bufr2netcdf_mtiasi.yaml"
-if [[ -s "${input_file}" ]]; then
-  ${EXECrrfs}/bufr2netcdf.x "${input_file}" "${yaml}" "${output_file}"
+yaml="bufr2ioda_iasi_mapping.yaml"
+yaml_esdb="bufr2ioda_iasi_esdb_mapping.yaml"
+chanfile="bufr2ioda_iasi_channels.txt"
+
+iasi_args=()
+if [[ -s "${input_reg}" ]]; then
+  iasi_args+=(--regular "${input_reg}")
+fi
+if [[ -s "${input_es}" ]]; then
+  iasi_args+=(--ears "${input_es}")
+fi
+if [[ -s "${input_db}" ]]; then
+  iasi_args+=(--db "${input_db}")
+fi
+
+if [[ ${#iasi_args[@]} -gt 0 ]]; then
+  cpreq "${PARM_IODACONV}/${yaml}" .
+  cpreq "${PARM_IODACONV}/${yaml_esdb}" .
+  cpreq "${PARM_IODACONV}/${chanfile}" .
+  export pgm="bufr2ioda_multifeed.py"
+  python3 "${RDASAPP_DIR}/rrfs-test/IODA/python/${pgm}" "${iasi_args[@]}" \
+    --yaml "${yaml}" --yaml-ears "${yaml_esdb}" --yaml-db "${yaml_esdb}" \
+    --channels "${chanfile}" --output "${output_file}" >> "${pgmout}"
   export err=$?; err_chk
 else
-  echo "Input file ${input_file} does not exist."
+  echo "Input files ${input_reg}, ${input_es} and ${input_db} do not exist."
 fi
 
 #6 MHS
